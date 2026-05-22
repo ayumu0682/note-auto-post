@@ -1,0 +1,30 @@
+name: Note Auto Post from Google Sheet
+
+on:
+  workflow_dispatch: # 手動実行を可能にする
+  schedule:
+    - cron: '0 0 * * *' # 毎日午前0時 (UTC) に実行
+
+jobs:
+  post-article:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.x'
+
+    - name: Install dependencies
+      run: |
+        pip install playwright pandas
+        playwright install-deps
+        playwright install chromium
+
+    - name: Run Note Auto Post Script
+      env:
+        NOTE_EMAIL: ${{ secrets.NOTE_EMAIL }}
+        NOTE_PASSWORD: ${{ secrets.NOTE_PASSWORD }}
+        SHEET_CSV_URL: ${{ secrets.SHEET_CSV_URL }}
+      run: python note_auto_cloud.py
